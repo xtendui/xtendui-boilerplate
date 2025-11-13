@@ -1,9 +1,9 @@
 /**
  * Personal Development Hub - ClickUp Template Builder
- * 
+ *
  * This script creates a beautiful personal life management system in ClickUp
  * Inspired by the elegant design elements from xtendui-boilerplate
- * 
+ *
  * Features:
  * - Personal Development Hub space
  * - "Things I Have To Do" list
@@ -18,23 +18,23 @@
 const CONFIG = {
   // Your ClickUp API token - get from: https://app.clickup.com/settings/apps
   API_TOKEN: 'YOUR_CLICKUP_API_TOKEN_HERE',
-  
+
   // Your workspace (team) ID - found in ClickUp URL or via API
   WORKSPACE_ID: 'YOUR_WORKSPACE_ID_HERE',
-  
+
   // Beautiful color scheme inspired by xtendui-boilerplate
   COLORS: {
-    primary: '#7567F8',      // Primary purple from tailwind config
+    primary: '#7567F8', // Primary purple from tailwind config
     primaryLight: '#9E95FA', // Light purple variant
-    success: '#48bb78',      // Success green
-    error: '#f56565',        // Error red
-    urgent: '#f56565',       // Urgent tasks (red)
-    important: '#7567F8',    // Important tasks (purple)
-    normal: '#48bb78',       // Normal tasks (green)
-    background: '#F8F7FF',   // Light background
-    text: '#231F4A'          // Dark text
-  }
-};
+    success: '#48bb78', // Success green
+    error: '#f56565', // Error red
+    urgent: '#f56565', // Urgent tasks (red)
+    important: '#7567F8', // Important tasks (purple)
+    normal: '#48bb78', // Normal tasks (green)
+    background: '#F8F7FF', // Light background
+    text: '#231F4A', // Dark text
+  },
+}
 
 // ============================================================================
 // API HELPER FUNCTIONS
@@ -42,63 +42,63 @@ const CONFIG = {
 
 class ClickUpAPI {
   constructor(token) {
-    this.token = token;
-    this.baseURL = 'https://api.clickup.com/api/v2';
+    this.token = token
+    this.baseURL = 'https://api.clickup.com/api/v2'
     this.headers = {
-      'Authorization': token,
-      'Content-Type': 'application/json'
-    };
+      Authorization: token,
+      'Content-Type': 'application/json',
+    }
   }
 
   async request(method, endpoint, data = null) {
-    const url = `${this.baseURL}${endpoint}`;
+    const url = `${this.baseURL}${endpoint}`
     const options = {
       method,
-      headers: this.headers
-    };
+      headers: this.headers,
+    }
 
     if (data) {
-      options.body = JSON.stringify(data);
+      options.body = JSON.stringify(data)
     }
 
     try {
-      const response = await fetch(url, options);
-      const result = await response.json();
-      
+      const response = await fetch(url, options)
+      const result = await response.json()
+
       if (!response.ok) {
-        throw new Error(`ClickUp API Error: ${result.err || response.statusText}`);
+        throw new Error(`ClickUp API Error: ${result.err || response.statusText}`)
       }
-      
-      return result;
+
+      return result
     } catch (error) {
-      console.error(`API Request failed: ${method} ${endpoint}`, error);
-      throw error;
+      console.error(`API Request failed: ${method} ${endpoint}`, error)
+      throw error
     }
   }
 
   // Space operations
   async createSpace(workspaceId, spaceData) {
-    return this.request('POST', `/team/${workspaceId}/space`, spaceData);
+    return this.request('POST', `/team/${workspaceId}/space`, spaceData)
   }
 
   // List operations
   async createList(spaceId, listData) {
-    return this.request('POST', `/space/${spaceId}/list`, listData);
+    return this.request('POST', `/space/${spaceId}/list`, listData)
   }
 
   // View operations
   async createView(listId, viewData) {
-    return this.request('POST', `/list/${listId}/view`, viewData);
+    return this.request('POST', `/list/${listId}/view`, viewData)
   }
 
   // Task operations
   async createTask(listId, taskData) {
-    return this.request('POST', `/list/${listId}/task`, taskData);
+    return this.request('POST', `/list/${listId}/task`, taskData)
   }
 
   // Custom field operations
   async createCustomField(listId, fieldData) {
-    return this.request('POST', `/list/${listId}/field`, fieldData);
+    return this.request('POST', `/list/${listId}/field`, fieldData)
   }
 }
 
@@ -108,21 +108,21 @@ class ClickUpAPI {
 
 class PersonalDevelopmentHubBuilder {
   constructor(config) {
-    this.config = config;
-    this.api = new ClickUpAPI(config.API_TOKEN);
+    this.config = config
+    this.api = new ClickUpAPI(config.API_TOKEN)
     this.createdItems = {
       space: null,
       list: null,
       views: {},
       customFields: {},
-      sampleTasks: []
-    };
+      sampleTasks: [],
+    }
   }
 
   // Create the main Personal Development Hub space
   async createSpace() {
-    console.log('🏗️  Creating Personal Development Hub space...');
-    
+    console.warn('🏗️  Creating Personal Development Hub space...')
+
     const spaceData = {
       name: 'Personal Development Hub',
       multiple_assignees: true,
@@ -131,57 +131,58 @@ class PersonalDevelopmentHubBuilder {
           enabled: true,
           start_date: true,
           remap_due_dates: false,
-          remap_closed_due_date: false
+          remap_closed_due_date: false,
         },
         time_tracking: {
-          enabled: true
+          enabled: true,
         },
         tags: {
-          enabled: true
+          enabled: true,
         },
         time_estimates: {
-          enabled: true
+          enabled: true,
         },
         checklists: {
-          enabled: true
+          enabled: true,
         },
         custom_fields: {
-          enabled: true
+          enabled: true,
         },
         remap_dependencies: {
-          enabled: true
+          enabled: true,
         },
         dependency_warning: {
-          enabled: true
+          enabled: true,
         },
         portfolios: {
-          enabled: true
-        }
-      }
-    };
+          enabled: true,
+        },
+      },
+    }
 
     try {
-      const space = await this.api.createSpace(this.config.WORKSPACE_ID, spaceData);
-      this.createdItems.space = space;
-      console.log('✅ Personal Development Hub space created successfully!');
-      return space;
+      const space = await this.api.createSpace(this.config.WORKSPACE_ID, spaceData)
+      this.createdItems.space = space
+      console.warn('✅ Personal Development Hub space created successfully!')
+      return space
     } catch (error) {
-      console.error('❌ Failed to create space:', error.message);
-      throw error;
+      console.error('❌ Failed to create space:', error.message)
+      throw error
     }
   }
 
   // Create the "Things I Have To Do" list
   async createList() {
     if (!this.createdItems.space) {
-      throw new Error('Space must be created first');
+      throw new Error('Space must be created first')
     }
 
-    console.log('📋 Creating "Things I Have To Do" list...');
+    console.warn('📋 Creating "Things I Have To Do" list...')
 
     const listData = {
       name: 'Things I Have To Do',
-      content: 'Your personal daily life management system - organize tasks, track habits, and manage life projects beautifully.',
+      content:
+        'Your personal daily life management system - organize tasks, track habits, and manage life projects beautifully.',
       due_date: true,
       due_date_time: true,
       time_tracking: true,
@@ -192,27 +193,27 @@ class PersonalDevelopmentHubBuilder {
       priority: true,
       status: true,
       start_date: true,
-      start_date_time: true
-    };
+      start_date_time: true,
+    }
 
     try {
-      const list = await this.api.createList(this.createdItems.space.id, listData);
-      this.createdItems.list = list;
-      console.log('✅ "Things I Have To Do" list created successfully!');
-      return list;
+      const list = await this.api.createList(this.createdItems.space.id, listData)
+      this.createdItems.list = list
+      console.warn('✅ "Things I Have To Do" list created successfully!')
+      return list
     } catch (error) {
-      console.error('❌ Failed to create list:', error.message);
-      throw error;
+      console.error('❌ Failed to create list:', error.message)
+      throw error
     }
   }
 
   // Create custom fields for better organization
   async createCustomFields() {
     if (!this.createdItems.list) {
-      throw new Error('List must be created first');
+      throw new Error('List must be created first')
     }
 
-    console.log('🎨 Creating custom fields...');
+    console.warn('🎨 Creating custom fields...')
 
     const fields = [
       {
@@ -226,9 +227,9 @@ class PersonalDevelopmentHubBuilder {
             { name: 'Relationships', color: '#ff6b6b' },
             { name: 'Finance', color: '#4ecdc4' },
             { name: 'Home & Living', color: '#45b7d1' },
-            { name: 'Hobbies & Fun', color: '#f9ca24' }
-          ]
-        }
+            { name: 'Hobbies & Fun', color: '#f9ca24' },
+          ],
+        },
       },
       {
         name: 'Energy Level',
@@ -237,9 +238,9 @@ class PersonalDevelopmentHubBuilder {
           options: [
             { name: 'High Energy', color: this.config.COLORS.success },
             { name: 'Medium Energy', color: this.config.COLORS.primaryLight },
-            { name: 'Low Energy', color: this.config.COLORS.error }
-          ]
-        }
+            { name: 'Low Energy', color: this.config.COLORS.error },
+          ],
+        },
       },
       {
         name: 'Time Needed',
@@ -249,25 +250,25 @@ class PersonalDevelopmentHubBuilder {
             { name: '5-15 minutes', color: this.config.COLORS.success },
             { name: '15-30 minutes', color: this.config.COLORS.primaryLight },
             { name: '30-60 minutes', color: this.config.COLORS.primary },
-            { name: '1+ hours', color: this.config.COLORS.error }
-          ]
-        }
+            { name: '1+ hours', color: this.config.COLORS.error },
+          ],
+        },
       },
       {
         name: 'Habit Streak',
         type: 'number',
-        type_config: {}
-      }
-    ];
+        type_config: {},
+      },
+    ]
 
     try {
       for (const field of fields) {
-        const customField = await this.api.createCustomField(this.createdItems.list.id, field);
-        this.createdItems.customFields[field.name] = customField;
-        console.log(`✅ Custom field "${field.name}" created`);
+        const customField = await this.api.createCustomField(this.createdItems.list.id, field)
+        this.createdItems.customFields[field.name] = customField
+        console.warn(`✅ Custom field "${field.name}" created`)
       }
     } catch (error) {
-      console.error('❌ Failed to create custom fields:', error.message);
+      console.error('❌ Failed to create custom fields:', error.message)
       // Don't throw - custom fields are nice to have but not essential
     }
   }
@@ -275,10 +276,10 @@ class PersonalDevelopmentHubBuilder {
   // Create the four beautiful views
   async createViews() {
     if (!this.createdItems.list) {
-      throw new Error('List must be created first');
+      throw new Error('List must be created first')
     }
 
-    console.log('🎨 Creating beautiful views...');
+    console.warn('🎨 Creating beautiful views...')
 
     const views = [
       {
@@ -286,7 +287,7 @@ class PersonalDevelopmentHubBuilder {
         type: 'board',
         grouping: {
           field: 'status',
-          dir: 1
+          dir: 1,
         },
         filters: [],
         columns: [
@@ -294,7 +295,7 @@ class PersonalDevelopmentHubBuilder {
           { field: 'assignee', width: 100, hidden: false },
           { field: 'due_date', width: 120, hidden: false },
           { field: 'priority', width: 80, hidden: false },
-          { field: 'tags', width: 150, hidden: false }
+          { field: 'tags', width: 150, hidden: false },
         ],
         settings: {
           show_task_locations: false,
@@ -306,15 +307,15 @@ class PersonalDevelopmentHubBuilder {
           collapse_empty_columns: true,
           me_comments: true,
           me_subtasks: true,
-          me_checklists: true
-        }
+          me_checklists: true,
+        },
       },
       {
         name: '📋 List View',
         type: 'list',
         grouping: {
           field: 'priority',
-          dir: -1
+          dir: -1,
         },
         filters: [],
         columns: [
@@ -323,7 +324,7 @@ class PersonalDevelopmentHubBuilder {
           { field: 'priority', width: 80, hidden: false },
           { field: 'assignee', width: 100, hidden: false },
           { field: 'tags', width: 150, hidden: false },
-          { field: 'time_estimate', width: 100, hidden: false }
+          { field: 'time_estimate', width: 100, hidden: false },
         ],
         settings: {
           show_task_locations: false,
@@ -334,21 +335,21 @@ class PersonalDevelopmentHubBuilder {
           show_images: false,
           me_comments: true,
           me_subtasks: true,
-          me_checklists: true
-        }
+          me_checklists: true,
+        },
       },
       {
         name: '📑 Board View',
         type: 'board',
         grouping: {
           field: 'custom_field', // Will use Life Area custom field if created
-          dir: 1
+          dir: 1,
         },
         filters: [],
         columns: [
           { field: 'name', width: 250, hidden: false },
           { field: 'due_date', width: 100, hidden: false },
-          { field: 'priority', width: 60, hidden: false }
+          { field: 'priority', width: 60, hidden: false },
         ],
         settings: {
           show_task_locations: false,
@@ -360,22 +361,22 @@ class PersonalDevelopmentHubBuilder {
           collapse_empty_columns: false,
           me_comments: true,
           me_subtasks: true,
-          me_checklists: true
-        }
+          me_checklists: true,
+        },
       },
       {
         name: '🧠 Mind Map View',
         type: 'gantt',
         grouping: {
           field: 'assignee',
-          dir: 1
+          dir: 1,
         },
         filters: [],
         columns: [
           { field: 'name', width: 300, hidden: false },
           { field: 'start_date', width: 120, hidden: false },
           { field: 'due_date', width: 120, hidden: false },
-          { field: 'priority', width: 80, hidden: false }
+          { field: 'priority', width: 80, hidden: false },
         ],
         settings: {
           show_task_locations: false,
@@ -386,19 +387,19 @@ class PersonalDevelopmentHubBuilder {
           show_images: false,
           me_comments: true,
           me_subtasks: true,
-          me_checklists: true
-        }
-      }
-    ];
+          me_checklists: true,
+        },
+      },
+    ]
 
     try {
       for (const viewData of views) {
-        const view = await this.api.createView(this.createdItems.list.id, viewData);
-        this.createdItems.views[viewData.name] = view;
-        console.log(`✅ View "${viewData.name}" created successfully`);
+        const view = await this.api.createView(this.createdItems.list.id, viewData)
+        this.createdItems.views[viewData.name] = view
+        console.warn(`✅ View "${viewData.name}" created successfully`)
       }
     } catch (error) {
-      console.error('❌ Failed to create views:', error.message);
+      console.error('❌ Failed to create views:', error.message)
       // Don't throw - views might not be supported in all ClickUp plans
     }
   }
@@ -406,146 +407,145 @@ class PersonalDevelopmentHubBuilder {
   // Create sample tasks to demonstrate the system
   async createSampleTasks() {
     if (!this.createdItems.list) {
-      throw new Error('List must be created first');
+      throw new Error('List must be created first')
     }
 
-    console.log('📝 Creating sample tasks...');
+    console.warn('📝 Creating sample tasks...')
 
     const sampleTasks = [
       {
         name: '🏃‍♀️ Morning workout routine',
         description: 'Complete 30-minute morning exercise routine to start the day with energy',
         priority: 2, // High priority
-        due_date: Date.now() + (24 * 60 * 60 * 1000), // Tomorrow
+        due_date: Date.now() + 24 * 60 * 60 * 1000, // Tomorrow
         tags: ['health', 'daily-habit', 'morning'],
-        status: 'to do'
+        status: 'to do',
       },
       {
         name: '📚 Read 20 pages of personal development book',
         description: 'Continue reading current personal development book - aim for 20 pages daily',
         priority: 3, // Normal priority
-        due_date: Date.now() + (24 * 60 * 60 * 1000), // Tomorrow
+        due_date: Date.now() + 24 * 60 * 60 * 1000, // Tomorrow
         tags: ['learning', 'daily-habit', 'growth'],
-        status: 'to do'
+        status: 'to do',
       },
       {
         name: '🧘‍♀️ Evening meditation session',
         description: '10-minute mindfulness meditation before bed for better sleep and mental clarity',
         priority: 3, // Normal priority
-        due_date: Date.now() + (24 * 60 * 60 * 1000), // Tomorrow
+        due_date: Date.now() + 24 * 60 * 60 * 1000, // Tomorrow
         tags: ['wellness', 'daily-habit', 'evening'],
-        status: 'to do'
+        status: 'to do',
       },
       {
         name: '💼 Update resume and LinkedIn profile',
         description: 'Refresh professional profiles with recent accomplishments and skills',
         priority: 2, // High priority
-        due_date: Date.now() + (7 * 24 * 60 * 60 * 1000), // Next week
+        due_date: Date.now() + 7 * 24 * 60 * 60 * 1000, // Next week
         tags: ['career', 'professional', 'networking'],
-        status: 'to do'
+        status: 'to do',
       },
       {
         name: '🏠 Organize home office space',
         description: 'Declutter and reorganize workspace for better productivity and focus',
         priority: 3, // Normal priority
-        due_date: Date.now() + (3 * 24 * 60 * 60 * 1000), // In 3 days
+        due_date: Date.now() + 3 * 24 * 60 * 60 * 1000, // In 3 days
         tags: ['home', 'organization', 'productivity'],
-        status: 'to do'
+        status: 'to do',
       },
       {
         name: '💰 Review monthly budget and expenses',
         description: 'Analyze spending patterns and adjust budget for next month',
         priority: 2, // High priority
-        due_date: Date.now() + (5 * 24 * 60 * 60 * 1000), // In 5 days
+        due_date: Date.now() + 5 * 24 * 60 * 60 * 1000, // In 5 days
         tags: ['finance', 'monthly', 'planning'],
-        status: 'to do'
+        status: 'to do',
       },
       {
         name: '👥 Call family members',
         description: 'Catch up with family - maintain important relationships',
         priority: 3, // Normal priority
-        due_date: Date.now() + (2 * 24 * 60 * 60 * 1000), // In 2 days
+        due_date: Date.now() + 2 * 24 * 60 * 60 * 1000, // In 2 days
         tags: ['family', 'relationships', 'social'],
-        status: 'to do'
+        status: 'to do',
       },
       {
         name: '🎨 Work on creative hobby project',
         description: 'Spend time on personal creative project for fulfillment and joy',
         priority: 4, // Low priority
-        due_date: Date.now() + (7 * 24 * 60 * 60 * 1000), // Next week
+        due_date: Date.now() + 7 * 24 * 60 * 60 * 1000, // Next week
         tags: ['creativity', 'hobby', 'fun'],
-        status: 'to do'
-      }
-    ];
+        status: 'to do',
+      },
+    ]
 
     try {
       for (const taskData of sampleTasks) {
-        const task = await this.api.createTask(this.createdItems.list.id, taskData);
-        this.createdItems.sampleTasks.push(task);
-        console.log(`✅ Sample task "${taskData.name}" created`);
+        const task = await this.api.createTask(this.createdItems.list.id, taskData)
+        this.createdItems.sampleTasks.push(task)
+        console.warn(`✅ Sample task "${taskData.name}" created`)
       }
     } catch (error) {
-      console.error('❌ Failed to create sample tasks:', error.message);
+      console.error('❌ Failed to create sample tasks:', error.message)
       // Don't throw - sample tasks are optional
     }
   }
 
   // Main build method
   async build() {
-    console.log('🚀 Starting Personal Development Hub template creation...');
-    console.log('🎨 Using beautiful design elements inspired by xtendui-boilerplate');
-    console.log('');
+    console.warn('🚀 Starting Personal Development Hub template creation...')
+    console.warn('🎨 Using beautiful design elements inspired by xtendui-boilerplate')
+    console.warn('')
 
     try {
       // Step 1: Create the space
-      await this.createSpace();
-      console.log('');
+      await this.createSpace()
+      console.warn('')
 
       // Step 2: Create the list
-      await this.createList();
-      console.log('');
+      await this.createList()
+      console.warn('')
 
       // Step 3: Create custom fields
-      await this.createCustomFields();
-      console.log('');
+      await this.createCustomFields()
+      console.warn('')
 
       // Step 4: Create views
-      await this.createViews();
-      console.log('');
+      await this.createViews()
+      console.warn('')
 
       // Step 5: Create sample tasks
-      await this.createSampleTasks();
-      console.log('');
+      await this.createSampleTasks()
+      console.warn('')
 
       // Success summary
-      console.log('🎉 Personal Development Hub created successfully!');
-      console.log('');
-      console.log('📋 What was created:');
-      console.log(`   ✅ Space: ${this.createdItems.space?.name}`);
-      console.log(`   ✅ List: ${this.createdItems.list?.name}`);
-      console.log(`   ✅ Custom Fields: ${Object.keys(this.createdItems.customFields).length}`);
-      console.log(`   ✅ Views: ${Object.keys(this.createdItems.views).length}`);
-      console.log(`   ✅ Sample Tasks: ${this.createdItems.sampleTasks.length}`);
-      console.log('');
-      console.log('🎨 Your beautiful personal life management system is ready!');
-      console.log('   📊 Dashboard View - Track overall progress');
-      console.log('   📋 List View - Clean to-do with priorities');
-      console.log('   📑 Board View - Kanban for life projects');
-      console.log('   🧠 Mind Map View - Visual organization');
-      console.log('');
-      console.log('🔗 Access your new template in ClickUp and start organizing your life beautifully!');
+      console.warn('🎉 Personal Development Hub created successfully!')
+      console.warn('')
+      console.warn('📋 What was created:')
+      console.warn(`   ✅ Space: ${this.createdItems.space?.name}`)
+      console.warn(`   ✅ List: ${this.createdItems.list?.name}`)
+      console.warn(`   ✅ Custom Fields: ${Object.keys(this.createdItems.customFields).length}`)
+      console.warn(`   ✅ Views: ${Object.keys(this.createdItems.views).length}`)
+      console.warn(`   ✅ Sample Tasks: ${this.createdItems.sampleTasks.length}`)
+      console.warn('')
+      console.warn('🎨 Your beautiful personal life management system is ready!')
+      console.warn('   📊 Dashboard View - Track overall progress')
+      console.warn('   📋 List View - Clean to-do with priorities')
+      console.warn('   📑 Board View - Kanban for life projects')
+      console.warn('   🧠 Mind Map View - Visual organization')
+      console.warn('')
+      console.warn('🔗 Access your new template in ClickUp and start organizing your life beautifully!')
 
-      return this.createdItems;
-
+      return this.createdItems
     } catch (error) {
-      console.error('❌ Template creation failed:', error.message);
-      console.log('');
-      console.log('🔧 Troubleshooting tips:');
-      console.log('   1. Verify your API token is correct');
-      console.log('   2. Check your workspace ID');
-      console.log('   3. Ensure you have proper permissions');
-      console.log('   4. Some features may require specific ClickUp plan levels');
-      throw error;
+      console.error('❌ Template creation failed:', error.message)
+      console.warn('')
+      console.warn('🔧 Troubleshooting tips:')
+      console.warn('   1. Verify your API token is correct')
+      console.warn('   2. Check your workspace ID')
+      console.warn('   3. Ensure you have proper permissions')
+      console.warn('   4. Some features may require specific ClickUp plan levels')
+      throw error
     }
   }
 }
@@ -557,26 +557,26 @@ class PersonalDevelopmentHubBuilder {
 async function createPersonalDevelopmentHub() {
   // Validate configuration
   if (CONFIG.API_TOKEN === 'YOUR_CLICKUP_API_TOKEN_HERE') {
-    console.error('❌ Please update CONFIG.API_TOKEN with your actual ClickUp API token');
-    console.log('   Get your token from: https://app.clickup.com/settings/apps');
-    return;
+    console.error('❌ Please update CONFIG.API_TOKEN with your actual ClickUp API token')
+    console.warn('   Get your token from: https://app.clickup.com/settings/apps')
+    return
   }
 
   if (CONFIG.WORKSPACE_ID === 'YOUR_WORKSPACE_ID_HERE') {
-    console.error('❌ Please update CONFIG.WORKSPACE_ID with your actual workspace ID');
-    console.log('   Find your workspace ID in ClickUp URL or via API');
-    return;
+    console.error('❌ Please update CONFIG.WORKSPACE_ID with your actual workspace ID')
+    console.warn('   Find your workspace ID in ClickUp URL or via API')
+    return
   }
 
   // Create the template
-  const builder = new PersonalDevelopmentHubBuilder(CONFIG);
-  
+  const builder = new PersonalDevelopmentHubBuilder(CONFIG)
+
   try {
-    const result = await builder.build();
-    return result;
+    const result = await builder.build()
+    return result
   } catch (error) {
-    console.error('Failed to create Personal Development Hub:', error);
-    throw error;
+    console.error('Failed to create Personal Development Hub:', error)
+    throw error
   }
 }
 
@@ -589,8 +589,8 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     createPersonalDevelopmentHub,
     PersonalDevelopmentHubBuilder,
-    CONFIG
-  };
+    CONFIG,
+  }
 }
 
 // For browser usage - attach to window
@@ -598,8 +598,8 @@ if (typeof window !== 'undefined') {
   window.PersonalClickUpTemplate = {
     createPersonalDevelopmentHub,
     PersonalDevelopmentHubBuilder,
-    CONFIG
-  };
+    CONFIG,
+  }
 }
 
 // ============================================================================
@@ -617,6 +617,5 @@ if (typeof window !== 'undefined') {
 })();
 */
 
-console.log('🎨 Personal Development Hub Template Script Loaded!');
-console.log('📋 Update CONFIG values and call createPersonalDevelopmentHub() to build your template');
-
+console.warn('🎨 Personal Development Hub Template Script Loaded!')
+console.warn('📋 Update CONFIG values and call createPersonalDevelopmentHub() to build your template')
